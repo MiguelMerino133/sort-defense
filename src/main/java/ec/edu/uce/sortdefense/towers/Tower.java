@@ -1,6 +1,15 @@
 package ec.edu.uce.sortdefense.towers;
 
+import ec.edu.uce.sortdefense.enemies.Enemy;
 import ec.edu.uce.sortdefense.map.GameMap;
+import ec.edu.uce.sortdefense.sorting.SortStats;
+import ec.edu.uce.sortdefense.sorting.SortingAlgorithms;
+
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 /**
  * One tower; finds the nearest enemy with one Selection Sort pass.
@@ -21,6 +30,30 @@ public class Tower {
         this.row = row;
         this.x = col * GameMap.TILE + GameMap.TILE / 2.0;
         this.y = GameMap.OFFSET_Y + row * GameMap.TILE + GameMap.TILE / 2.0;
+    }
+
+    /** Returns a new projectile when it shoots, or null when it does not. */
+    public Projectile update(double dt, List<Enemy> enemies, SortStats stats) {
+        cooldown -= dt;
+        if (cooldown > 0) {
+            return null;
+        }
+        List<Enemy> inRange = new ArrayList<>();
+        for (Enemy e : enemies) {
+            if (distanceTo(e) <= type.getRange()) {
+                inRange.add(e);
+            }
+        }
+        int index = SortingAlgorithms.selectMinIndex(inRange, Comparator.comparingDouble(this::distanceTo), stats);
+        if (index < 0) {
+            return null;
+        }
+        cooldown = type.getReloadSeconds();
+        return new Projectile(x, y, inRange.get(index), type.getDamage());
+    }
+
+    private double distanceTo(Enemy e) {
+        return Math.hypot(e.getX() - x, e.getY() - y);
     }
 
 
