@@ -1,11 +1,22 @@
 package ec.edu.uce.sortdefense.sorting;
 
 /**
- * The four sorting algorithms, used to switch them live in F3 mode.
- *
- * @author Miguel Merino
+ * The four sorting algorithms seen in class.
+ * Used by the F3 debug mode to switch the algorithm live and compare the work.
  */
 public enum Algorithm {
+    BUBBLE("Bubble"),
+    SELECTION("Selection"),
+    INSERTION("Insertion"),
+    SHELL("Shell");
 
-    // TODO: implement
+    private final String label;
+
+    Algorithm(String label) {
+        this.label = label;
+    }
+
+    public String getLabel() {
+        return label;
+    }
 }

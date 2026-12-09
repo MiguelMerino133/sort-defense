@@ -1,11 +1,38 @@
 package ec.edu.uce.sortdefense.sorting;
 
 /**
- * Stores comparisons and movements of a sorting algorithm.
- *
- * @author Miguel Merino
+ * Stores how much work a sorting algorithm did.
+ * Comparison: two elements of the list are compared.
+ * Movement: one write into the list (a swap counts as 3).
  */
 public class SortStats {
 
-    // TODO: implement
+    private long comparisons;
+    private long movements;
+
+    public void addComparison() {
+        comparisons++;
+    }
+
+    public void addMovements(int amount) {
+        movements += amount;
+    }
+
+    public long getComparisons() {
+        return comparisons;
+    }
+
+    public long getMovements() {
+        return movements;
+    }
+
+    public void reset() {
+        comparisons = 0;
+        movements = 0;
+    }
+
+    @Override
+    public String toString() {
+        return "comp=" + comparisons + " mov=" + movements;
+    }
 }
