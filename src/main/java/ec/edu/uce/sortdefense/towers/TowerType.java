@@ -26,5 +26,10 @@ public enum TowerType {
         this.color = color;
     }
 
-
+    public String getLabel() { return label; }
+    public int getCost() { return cost; }
+    public double getRange() { return range; }
+    public int getDamage() { return damage; }
+    public double getReloadSeconds() { return reloadSeconds; }
+    public Color getColor() { return color; }
 }
