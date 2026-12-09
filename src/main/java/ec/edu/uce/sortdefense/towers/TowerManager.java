@@ -1,4 +1,13 @@
 package ec.edu.uce.sortdefense.towers;
+import ec.edu.uce.sortdefense.enemies.Enemy;
+import ec.edu.uce.sortdefense.map.GameMap;
+import ec.edu.uce.sortdefense.sorting.DebugOverlay;
+import ec.edu.uce.sortdefense.sorting.SortStats;
+
+import java.awt.Graphics2D;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 
 /**
  * Places towers and moves their projectiles.
@@ -7,5 +16,13 @@ package ec.edu.uce.sortdefense.towers;
  */
 public class TowerManager {
 
-    // TODO: implement
+    private final List<Tower> towers = new ArrayList<>();
+    private final List<Projectile> projectiles = new ArrayList<>();
+    private final GameMap map;
+    private final DebugOverlay debug;
+
+    public TowerManager(GameMap map, DebugOverlay debug) {
+        this.map = map;
+        this.debug = debug;
+    }
 }
