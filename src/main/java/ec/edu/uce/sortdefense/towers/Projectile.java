@@ -46,4 +46,9 @@ public class Projectile {
     public boolean isFinished() {
         return finished;
     }
+
+    public void draw(Graphics2D g) {
+        g.setColor(new Color(255, 240, 120));
+        g.fillOval((int) x - 4, (int) y - 4, 8, 8);
+    }
 }
