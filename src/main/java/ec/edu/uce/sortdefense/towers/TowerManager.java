@@ -39,4 +39,24 @@ public class TowerManager {
     public boolean canPlace(int col, int row) {
         return map.isBuildable(col, row);
     }
+
+    public void update(double dt, List<Enemy> enemies) {
+        SortStats stats = new SortStats();
+        for (Tower t : towers) {
+            Projectile p = t.update(dt, enemies, stats);
+            if (p != null) {
+                projectiles.add(p);
+            }
+        }
+        debug.record("Tower targeting", "Selection", stats);
+
+        Iterator<Projectile> it = projectiles.iterator();
+        while (it.hasNext()) {
+            Projectile p = it.next();
+            p.update(dt);
+            if (p.isFinished()) {
+                it.remove();
+            }
+        }
+    }
 }
