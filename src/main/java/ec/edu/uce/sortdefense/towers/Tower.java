@@ -56,5 +56,23 @@ public class Tower {
         return Math.hypot(e.getX() - x, e.getY() - y);
     }
 
+    public int getCol() { return col; }
+    public int getRow() { return row; }
 
+    public void draw(Graphics2D g, boolean showRange) {
+        int size = GameMap.TILE - 8;
+        int left = (int) x - size / 2;
+        int top = (int) y - size / 2;
+        g.setColor(type.getColor());
+        g.fillRect(left, top, size, size);
+        g.setColor(Color.BLACK);
+        g.drawRect(left, top, size, size);
+        g.setColor(new Color(220, 225, 240));
+        g.fillOval((int) x - 7, (int) y - 7, 14, 14);
+        if (showRange) {
+            int r = (int) type.getRange();
+            g.setColor(new Color(255, 255, 255, 90));
+            g.drawOval((int) x - r, (int) y - r, r * 2, r * 2);
+        }
+    }
 }
