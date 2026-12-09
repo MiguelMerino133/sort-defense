@@ -24,4 +24,26 @@ public class Projectile {
         this.target = target;
         this.damage = damage;
     }
+
+    public void update(double dt) {
+        if (!target.isAlive() || target.hasReachedEnd()) {
+            finished = true;
+            return;
+        }
+        double dx = target.getX() - x;
+        double dy = target.getY() - y;
+        double distance = Math.hypot(dx, dy);
+        double step = SPEED * dt;
+        if (distance <= step) {
+            target.takeDamage(damage);
+            finished = true;
+        } else {
+            x += dx / distance * step;
+            y += dy / distance * step;
+        }
+    }
+
+    public boolean isFinished() {
+        return finished;
+    }
 }
