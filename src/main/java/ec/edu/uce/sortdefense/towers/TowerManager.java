@@ -25,4 +25,18 @@ public class TowerManager {
         this.map = map;
         this.debug = debug;
     }
+
+    /** Places a tower if the tile is free grass. Paying is checked before calling this. */
+    public boolean placeTower(int col, int row, TowerType type) {
+        if (!map.isBuildable(col, row)) {
+            return false;
+        }
+        towers.add(new Tower(type, col, row));
+        map.setOccupied(col, row);
+        return true;
+    }
+
+    public boolean canPlace(int col, int row) {
+        return map.isBuildable(col, row);
+    }
 }
