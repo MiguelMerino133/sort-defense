@@ -59,4 +59,17 @@ public class TowerManager {
             }
         }
     }
+
+    public int getTowerCount() {
+        return towers.size();
+    }
+
+    public void draw(Graphics2D g, boolean showRanges) {
+        for (Tower t : towers) {
+            t.draw(g, showRanges);
+        }
+        for (Projectile p : projectiles) {
+            p.draw(g);
+        }
+    }
 }
