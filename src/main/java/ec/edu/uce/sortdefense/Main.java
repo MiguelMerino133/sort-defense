@@ -1,5 +1,9 @@
 package ec.edu.uce.sortdefense;
 
+import ec.edu.uce.sortdefense.core.GameWindow;
+
+import javax.swing.SwingUtilities;
+
 /**
  * Entry point of Sort Defense.
  *
@@ -8,6 +12,6 @@ package ec.edu.uce.sortdefense;
 public class Main {
 
     public static void main(String[] args) {
-        // TODO: start the game window
+        SwingUtilities.invokeLater(GameWindow::new);
     }
 }
