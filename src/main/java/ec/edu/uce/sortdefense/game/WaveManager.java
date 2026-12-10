@@ -3,8 +3,9 @@ package ec.edu.uce.sortdefense.game;
 import ec.edu.uce.sortdefense.enemies.Enemy;
 import ec.edu.uce.sortdefense.enemies.EnemyManager;
 import ec.edu.uce.sortdefense.enemies.EnemyType;
-import ec.edu.uce.sortdefense.sorting.SortingAlgorithms;
+import ec.edu.uce.sortdefense.sorting.DebugOverlay;
 import ec.edu.uce.sortdefense.sorting.SortStats;
+import ec.edu.uce.sortdefense.sorting.SortingAlgorithms;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -15,19 +16,31 @@ import java.util.Random;
  * Manages the 5 waves of enemies; each wave is generated randomly
  * and sorted by spawn time using Shell Sort.
  *
+ * Why Shell Sort: each wave creates many enemies with random spawn times.
+ * That big random list must be sorted only once, at the start of the wave.
+ * In our benchmark, Shell was the fastest algorithm for big random lists.
+ *
  * @author Camila Narvaez
  */
 public class WaveManager {
 
     public static final int TOTAL_WAVES = 5;
+    private static final double PAUSE_BETWEEN_WAVES = 6.0;
+    private static final double FIRST_WAVE_DELAY = 3.0;
 
     private final Random random = new Random();
     private final List<SpawnEntry> waveQueue = new ArrayList<>();
+    private final DebugOverlay debug;
 
     private int currentWave = 0;
     private double waveElapsedTime = 0.0;
     private int nextSpawnIndex = 0;
     private boolean waveActive = false;
+    private double pauseTimer = FIRST_WAVE_DELAY;
+
+    public WaveManager(DebugOverlay debug) {
+        this.debug = debug;
+    }
 
     public static class SpawnEntry {
         private final EnemyType type;
@@ -59,8 +72,8 @@ public class WaveManager {
         waveActive = true;
 
         waveQueue.clear();
-        int enemyCount = 5 + currentWave * 3;
-        double maxSpawnWindow = 6.0 + currentWave * 1.5;
+        int enemyCount = 10 + currentWave * 6;
+        double maxSpawnWindow = 12.0 + currentWave * 3.0;
 
         for (int i = 0; i < enemyCount; i++) {
             double spawnTime = Math.round((random.nextDouble() * maxSpawnWindow) * 100.0) / 100.0;
@@ -68,7 +81,8 @@ public class WaveManager {
             waveQueue.add(new SpawnEntry(type, spawnTime));
         }
 
-        sortWaveBySpawnTime();
+        SortStats stats = sortWaveBySpawnTime();
+        debug.record("Wave generation", "Shell", stats);
     }
 
     public SortStats sortWaveBySpawnTime() {
@@ -76,8 +90,18 @@ public class WaveManager {
         return SortingAlgorithms.shellSort(waveQueue, bySpawnTime);
     }
 
+    /** Releases the enemies whose spawn time has arrived, and starts the next wave after a pause. */
     public void update(double dt, EnemyManager enemies) {
-        if (!waveActive || enemies == null) {
+        if (enemies == null) {
+            return;
+        }
+        if (!waveActive) {
+            if (currentWave < TOTAL_WAVES) {
+                pauseTimer -= dt;
+                if (pauseTimer <= 0) {
+                    startNextWave();
+                }
+            }
             return;
         }
 
@@ -86,7 +110,9 @@ public class WaveManager {
         while (nextSpawnIndex < waveQueue.size()) {
             SpawnEntry entry = waveQueue.get(nextSpawnIndex);
             if (entry.getSpawnTime() <= waveElapsedTime) {
-                enemies.add(new Enemy(entry.getType()));
+                Enemy enemy = new Enemy(entry.getType(), entry.getSpawnTime());
+                enemy.scaleHealth(1.0 + (currentWave - 1) * 0.55);
+                enemies.add(enemy);
                 nextSpawnIndex++;
             } else {
                 break;
@@ -95,6 +121,7 @@ public class WaveManager {
 
         if (nextSpawnIndex >= waveQueue.size() && enemies.getEnemies().isEmpty()) {
             waveActive = false;
+            pauseTimer = PAUSE_BETWEEN_WAVES;
         }
     }
 
@@ -102,12 +129,16 @@ public class WaveManager {
         return currentWave >= TOTAL_WAVES && !waveActive;
     }
 
-    public int getCurrentWave() {
+    public int getWave() {
         return currentWave;
     }
 
-    public boolean isWaveActive() {
+    public boolean isWaveRunning() {
         return waveActive;
+    }
+
+    public double getPauseTimer() {
+        return Math.max(0, pauseTimer);
     }
 
     private EnemyType pickEnemyTypeForWave(int wave) {
