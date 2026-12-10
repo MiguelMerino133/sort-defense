@@ -20,6 +20,7 @@ public final class SortingAlgorithms {
 
     /** Insertion Sort: best when the list is small or almost sorted. */
     public static <T> SortStats insertionSort(List<T> list, Comparator<? super T> cmp) {
+        long startTime = System.nanoTime();
         SortStats stats = new SortStats();
         for (int i = 1; i < list.size(); i++) {
             T key = list.get(i);
@@ -38,6 +39,7 @@ public final class SortingAlgorithms {
             list.set(j + 1, key);
             stats.addMovements(1);
         }
+        stats.setElapsedNanos(System.nanoTime() - startTime);
         return stats;
     }
 
@@ -65,6 +67,7 @@ public final class SortingAlgorithms {
      * Used for overtaking: an enemy can only pass the one directly in front of it.
      */
     public static <T> SortStats bubblePass(List<T> list, Comparator<? super T> cmp) {
+        long startTime = System.nanoTime();
         SortStats stats = new SortStats();
         for (int j = 0; j < list.size() - 1; j++) {
             stats.addComparison();
@@ -73,11 +76,13 @@ public final class SortingAlgorithms {
                 stats.addMovements(3);
             }
         }
+        stats.setElapsedNanos(System.nanoTime() - startTime);
         return stats;
     }
 
     /** Shell Sort with gaps n/2, n/4, ..., 1: best for big random lists sorted once. */
     public static <T> SortStats shellSort(List<T> list, Comparator<? super T> cmp) {
+        long startTime = System.nanoTime();
         SortStats stats = new SortStats();
         int n = list.size();
         for (int gap = n / 2; gap > 0; gap /= 2) {
@@ -99,11 +104,13 @@ public final class SortingAlgorithms {
                 stats.addMovements(1);
             }
         }
+        stats.setElapsedNanos(System.nanoTime() - startTime);
         return stats;
     }
 
     /** Full Bubble Sort with early exit (used by the F3 comparison mode). */
     public static <T> SortStats bubbleSort(List<T> list, Comparator<? super T> cmp) {
+        long startTime = System.nanoTime();
         SortStats stats = new SortStats();
         int n = list.size();
         for (int i = 0; i < n - 1; i++) {
@@ -120,11 +127,13 @@ public final class SortingAlgorithms {
                 break;
             }
         }
+        stats.setElapsedNanos(System.nanoTime() - startTime);
         return stats;
     }
 
     /** Full Selection Sort (used by the F3 comparison mode). */
     public static <T> SortStats selectionSort(List<T> list, Comparator<? super T> cmp) {
+        long startTime = System.nanoTime();
         SortStats stats = new SortStats();
         int n = list.size();
         for (int i = 0; i < n - 1; i++) {
@@ -140,6 +149,7 @@ public final class SortingAlgorithms {
                 stats.addMovements(3);
             }
         }
+        stats.setElapsedNanos(System.nanoTime() - startTime);
         return stats;
     }
 

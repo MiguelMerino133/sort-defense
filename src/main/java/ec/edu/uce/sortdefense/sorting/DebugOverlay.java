@@ -7,8 +7,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * F3 debug mode: shows, live, how many comparisons and movements each game system did.
- * This is how we show the teacher that the algorithms are really working inside the game.
+ * F3 debug mode: shows, live, how many comparisons, movements, and elapsed time
+ * each game system did in the last update.
  *
  * @author Miguel Merino
  */
@@ -36,7 +36,7 @@ public class DebugOverlay {
         if (!visible) {
             return;
         }
-        int width = 660;
+        int width = 760;
         int height = 46 + lastStats.size() * 22 + 26;
         g.setColor(new Color(0, 0, 0, 190));
         g.fillRoundRect(x, y, width, height, 12, 12);
@@ -47,8 +47,9 @@ public class DebugOverlay {
         int row = y + 46;
         for (Map.Entry<String, SortStats> entry : lastStats.entrySet()) {
             SortStats s = entry.getValue();
-            String line = String.format("%-17s %-10s comp=%-6d mov=%-6d",
-                    entry.getKey(), algorithms.get(entry.getKey()), s.getComparisons(), s.getMovements());
+            double elapsedMs = s.getElapsedNanos() / 1_000_000.0;
+            String line = String.format("%-17s %-10s comp=%-6d mov=%-6d time=%7.3fms",
+                    entry.getKey(), algorithms.get(entry.getKey()), s.getComparisons(), s.getMovements(), elapsedMs);
             g.setColor(Color.WHITE);
             g.drawString(line, x + 12, row);
             row += 22;

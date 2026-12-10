@@ -9,6 +9,7 @@ public class SortStats {
 
     private long comparisons;
     private long movements;
+    private long elapsedNanos;
 
     public void addComparison() {
         comparisons++;
@@ -16,6 +17,10 @@ public class SortStats {
 
     public void addMovements(int amount) {
         movements += amount;
+    }
+
+    public void setElapsedNanos(long elapsedNanos) {
+        this.elapsedNanos = Math.max(0L, elapsedNanos);
     }
 
     public long getComparisons() {
@@ -26,13 +31,19 @@ public class SortStats {
         return movements;
     }
 
+    public long getElapsedNanos() {
+        return elapsedNanos;
+    }
+
     public void reset() {
         comparisons = 0;
         movements = 0;
+        elapsedNanos = 0L;
     }
 
     @Override
     public String toString() {
-        return "comp=" + comparisons + " mov=" + movements;
+        double elapsedMs = elapsedNanos / 1_000_000.0;
+        return "comp=" + comparisons + " mov=" + movements + String.format(" time=%.3fms", elapsedMs);
     }
 }
